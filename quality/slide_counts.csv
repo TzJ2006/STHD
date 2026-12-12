@@ -1,0 +1,101 @@
+label,baseline,candidate,unchanged
+p_ct_Tumor cE05 (Enterocyte 2),1564911,2913605,1561596
+p_ct_Tumor cE03 (Stem/TA-like prolif),1375200,811148,765546
+filtered,1316779,1316779,1316779
+p_ct_cS28 (GREM1+ CAF),804553,891936,763330
+p_ct_cS04 (Endo),518823,385248,360153
+p_ct_cS26 (Myofibro),505666,591707,492771
+ambiguous,500936,306986,56405
+p_ct_Tumor cE01 (Stem/TA-like),426461,89775,82527
+p_ct_cP2 (Plasma IgG),246312,256792,230416
+p_ct_cE02 (Stem/TA-like/Immature Goblet),231070,99973,98051
+p_ct_cM02 (Macrophage-like),210611,239383,194025
+p_ct_cS27 (CXCL14+ CAF),184664,132794,115304
+p_ct_cP3 (Plasma IgG prolif),155337,148339,128313
+p_ct_cS31 (CAF stem niche Fibro-like),110241,120868,94775
+p_ct_Tumor cE04 (Enterocyte 1),73253,53152,48187
+p_ct_cS13 (Endo venous-like),65793,62623,51777
+p_ct_cTNI12 (CD8+ IL7R+),62824,69734,48315
+p_ct_cE07 (Goblet/Enterocyte),49202,24954,22782
+p_ct_cM05 (DC2 C1Q+),43885,24088,20231
+p_ct_cM01 (Monocyte),26447,14510,12382
+p_ct_cS17 (Pericyte),24962,11016,8662
+p_ct_cM10 (Granulocyte),23810,31421,22840
+p_ct_Tumor cE02 (Stem/TA-like/Immature Goblet),21881,3837,3669
+p_ct_cS08 (Endo arterial-like),21235,21860,17166
+p_ct_Tumor cE07 (Goblet/Enterocyte),18412,9336,6765
+p_ct_cE05 (Enterocyte 2),15214,1654,1526
+p_ct_cS19 (Pericyte),12324,12259,8116
+p_ct_cTNI09 (CD4+ Treg prolif),9455,6597,5510
+p_ct_cS29 (MMP3+ CAF),8296,6138,5543
+p_ct_cS06 (Endo lymphatic),8195,5798,4401
+p_ct_cS33 (Schwann),8184,5935,5509
+p_ct_cS25 (Fibro CCL8+),7139,2945,2482
+p_ct_cS30 (CAF CCL8 Fibro-like),6388,4145,2754
+p_ct_Tumor cE11 (Enteroendocrine),6279,137,123
+p_ct_cS24 (Fibro BMP-producing),5802,1641,1347
+p_ct_cE04 (Enterocyte 1),5224,3817,2340
+p_ct_cS03 (Endo capillary),4762,1214,744
+p_ct_cE01 (Stem/TA-like),3654,6,6
+p_ct_cS32 (Smooth Muscle),3194,2091,1413
+p_ct_cM04 (DC2),3169,1276,842
+p_ct_cS14 (Endo),2800,17880,2279
+p_ct_cE11 (Enteroendocrine),2712,2729,2375
+p_ct_cM09 (mregDC),2260,2100,1746
+p_ct_cS16 (Pericyte),2244,285,172
+p_ct_cS23 (Fibro BMP-producing),2160,1481,975
+p_ct_cMA01 (Mast),1583,1474,1159
+p_ct_cM03 (DC1),1502,1638,1098
+p_ct_cTNI08 (CD4+ Treg),1335,193,133
+p_ct_cM07 (pDC),1294,976,614
+p_ct_cTNI01 (CD4+ IL7R+),1234,563,258
+p_ct_cTNI16 (CD8+ CXCL13+ prolif),1227,319,236
+p_ct_cTNI05 (CD4+ IL17+),1162,173,143
+p_ct_cS18 (Pericyte),922,319,191
+p_ct_cS09 (Endo),883,2336,559
+p_ct_cB1 (B IGD+IgM+),838,444,325
+p_ct_cE06 (Immature Goblet),757,2014,569
+p_ct_cS12 (Endo),752,197,142
+p_ct_cB2 (B GC-like),734,255,150
+p_ct_cS15 (Pericyte),720,228,150
+p_ct_cS05 (Endo venous),705,296,133
+p_ct_cE03 (Stem/TA-like prolif),620,0,0
+p_ct_cS01 (Endo arterial),606,344,172
+p_ct_cS20 (Pericyte prolif),558,373,247
+p_ct_cTNI13 (CD8+ T IL17+),385,10,9
+p_ct_cTNI23 (NK CD16A+),378,63,53
+p_ct_Tumor cE08 (Goblet),354,118,85
+p_ct_cTNI21 (PLZF+ T prolif),345,147,91
+p_ct_cS02 (Endo capillary),344,40,28
+p_ct_cS11 (Endo proif),328,245,106
+p_ct_cTNI14 (CD8+ CXCL13+),315,1,1
+p_ct_cM06 (DC IL22RA2),293,111,72
+p_ct_cE09 (Best4),282,227,129
+p_ct_cM08 (AS-DC),274,313,103
+p_ct_cB3 (B CD40+ GC-like),269,202,89
+p_ct_cP1 (Plasma IgA),225,128,94
+p_ct_cTNI07 (CD4+ CXCL13+),219,17,15
+p_ct_Tumor cE09 (Best4),205,0,0
+p_ct_cE10 (Tuft),198,147,86
+p_ct_cS10 (Endo tip cells),192,167,71
+p_ct_cTNI26 (ILC3),192,71,41
+p_ct_cS07 (Endo capillary-like),188,145,45
+p_ct_cS21 (Fibro stem cell niche),185,10,3
+p_ct_cTNI11 (CD8+GZMK+),157,6,6
+p_ct_cS22 (Fibro stem cell niche),132,1,0
+p_ct_Tumor cE10 (Tuft),129,4,1
+p_ct_cTNI17 (gd-like T),121,3,0
+p_ct_cE08 (Goblet),108,229,74
+p_ct_cTNI22 (cTNI22),84,3,3
+p_ct_cTNI20 (PLZF+ T),82,5,3
+p_ct_cTNI19 (gd-like T prolif),75,12,11
+p_ct_cTNI24 (NK GZMK+),73,5,1
+p_ct_cTNI25 (NK XCL1+),70,8,5
+p_ct_Tumor cE06 (Immature Goblet),66,6,3
+p_ct_cTNI06 (CD4+ TFH),50,14,5
+p_ct_cTNI04 (CD4+ IL7R+CCL5+),46,0,0
+p_ct_cTNI18 (gd-like T PDCD1+),42,2,1
+p_ct_cTNI10 (CD8+ IL7R+),12,0,0
+p_ct_cTNI03 (CD4+ IL7R+HSP+),11,2,0
+p_ct_cTNI15 (CD8+ CXCL13+ HSP+),10,1,1
+p_ct_cTNI02 (CD4+ IL7R+SELL+),4,1,0

@@ -36,15 +36,31 @@ def train(
     ambient=0.0,
     platform_rounds=0,
     epsilon=None,
+    caller="adam",
 ):
     """Defaults are the paper model run for 50 iterations instead of 23, with the
     optimizer damping (epsilon) scaled to the patch size; paper: epsilon=1e-8.
+
+    caller="spatial" selects experimental CPU mean-field inference with fixed
+    settings. Other training options apply only to the default Adam caller.
 
     ambient / platform_rounds: optional, see model.py. Each platform round
     re-estimates the per-gene factor from the current P, then retrains. Both help
     in simulations (diffusion, gene capture bias) but on the real colon patch they
     relabel proliferating tumor spots against the marker genes, so they are off.
     """
+    if caller == "spatial":
+        from STHD.spatial import infer
+
+        if (
+            n_iter != 50 or step_size != 1 or beta != 0.1 or early_stop
+            or entropy or device != "cpu" or ambient or platform_rounds
+            or epsilon is not None or debug
+        ):
+            raise ValueError("The spatial caller supports only CPU and fixed settings")
+        return infer(sthd_data)
+    if caller != "adam":
+        raise ValueError(f"Unknown caller: {caller}")
     print("[Log] prepare_constants and training weights")
     constants = model.prepare_constants(sthd_data, ambient)
     X, Y, Z = constants[:3]
@@ -247,6 +263,7 @@ def main(args):
         ambient=args.ambient,
         platform_rounds=args.platform_rounds,
         epsilon=args.epsilon,
+        caller=getattr(args, "caller", "adam"),
     )
     for patch_path in args.patch_list:
         print(f"[log] {time() - start:.2f}, start processing patch {patch_path}")
@@ -287,6 +304,10 @@ def main(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--caller", default="adam", choices=("adam", "spatial"),
+        help="Experimental spatial caller uses fixed CPU settings. Default: adam",
+    )
     parser.add_argument(
         "--n_iter",
         default=50,

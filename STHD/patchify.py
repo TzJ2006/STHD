@@ -123,15 +123,14 @@ def merge(save_path, refile):
     )
     pdata = _combine_patch(patch_path)
 
-    # Align the pdata's barcode order to sthdata
-    align_sthdata_pdata = train.add_pdata(sthdata, pdata)
-    pdata_reorder = align_sthdata_pdata.adata.obs[
-        [t for t in align_sthdata_pdata.adata.obs.columns if "p_ct_" in t]
-    ]
-    if [
-        "p_ct_" + i for i in genemeanpd_filtered.columns.tolist()
-    ] != pdata_reorder.columns.tolist():
-        raise ValueError("Cell type order miss aligned")
+    # Align once. predict() already adds the probability columns to obs.
+    # Adding them before predict() copies the full table and makes each
+    # subsequent column replacement expensive on large slides.
+    columns = [t for t in pdata.columns if t.startswith("p_ct_")]
+    if columns != ["p_ct_" + i for i in genemeanpd_filtered.columns]:
+        raise ValueError("Cell type order misaligned")
+    pdata_reorder = pdata.reindex(sthdata.adata.obs_names)[columns]
+    del pdata
 
     # Predict cell types and save results
     sthdata_with_pdata = train.predict(
