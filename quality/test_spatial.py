@@ -56,6 +56,7 @@ class SpatialTests(unittest.TestCase):
         levels = np.array([0.08, 0.2, 0.4, 0.65, 0.85])
         fraction = levels[np.argmin(np.abs(levels - 0.3))]
         expected = data.adata.X @ np.log((1 - fraction) * prof + fraction * 0.5).T
+        expected -= 100.1  # rate term: (depth + 0.1) * profile sum, here 1 for both types
         np.testing.assert_allclose(F, expected, rtol=1e-6)
 
     def test_separated_types(self):

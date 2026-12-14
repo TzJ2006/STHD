@@ -4,7 +4,6 @@ import os
 
 import anndata
 import numpy as np
-import squidpy as sq
 import tifffile
 
 
@@ -37,6 +36,8 @@ class STHD:
         )
         """
         if load_type == "original":
+            import squidpy as sq  # slow import, only needed for raw 10x data
+
             self.adata = sq.read.visium(path=spatial_path, counts_file=counts_data)
         elif load_type == "preload":
             self.adata = spatial_path
@@ -74,6 +75,8 @@ class STHD:
 
         """
         # crop adata
+        import squidpy as sq
+
         img = sq.im.ImageContainer.from_adata(
             self.adata
         )  # by default it got the first image, which is "hires"

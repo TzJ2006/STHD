@@ -1,7 +1,6 @@
 ## low neighbor count detection to mask some spots with local continuous low count in neighbors.
 import matplotlib.pyplot as plt
 import numpy as np
-import squidpy as sq
 from numba import njit
 from scipy import sparse
 
@@ -15,6 +14,8 @@ def grid_neighbors(adata, n_rings):
     """
     obs = adata.obs
     if "array_row" not in obs or "array_col" not in obs:  # not a Visium grid
+        import squidpy as sq  # slow import, only on this path
+
         sq.gr.spatial_neighbors(
             adata, spatial_key="spatial", coord_type="grid", n_neighs=4, n_rings=n_rings
         )
@@ -81,6 +82,8 @@ def background_detector(
     if coord_type == "grid" and n_neighs == 4:
         A_csr = grid_neighbors(adata, n_rings)  # [X, X]
     else:
+        import squidpy as sq  # slow import, only on this path
+
         sq.gr.spatial_neighbors(
             adata,
             spatial_key="spatial",
@@ -110,6 +113,8 @@ def visualize_background(sthdata):
     ax[0, 0].set_xlim([-10, 300])
     ax[0, 0].set_title("aggregated neighbor coutns")
     # neighbor agg log counts
+    import squidpy as sq  # slow import, only on this path
+
     sq.pl.spatial_scatter(
         sthdata.adata,
         color=["neighbor_agg_log_counts"],
@@ -123,6 +128,8 @@ def visualize_background(sthdata):
     img_crop = sthdata.crop_img(img, x1, y1, x2, y2)
     ax[1, 0].imshow(img_crop)
     # islowcount
+    import squidpy as sq  # slow import, only on this path
+
     sq.pl.spatial_scatter(
         sthdata.adata,
         color=["low_count_region"],

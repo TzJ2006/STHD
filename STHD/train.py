@@ -4,6 +4,7 @@ python3 STHD/train.py --refile ../testdata/crc_average_expr_genenorm_lambda_98ct
 """
 
 import argparse
+import multiprocessing
 import os
 from time import time
 
@@ -265,7 +266,45 @@ def main(args):
         epsilon=args.epsilon,
         caller=getattr(args, "caller", "adam"),
     )
+    jobs = min(getattr(args, "jobs", 1), len(args.patch_list))
+    if jobs > 1:
+        # Most of a patch is single-threaded file IO, so run several patches at once
+        # and split the cores between them. Fork before any numba thread starts.
+        if args.device != "cpu":
+            raise ValueError("--jobs > 1 is CPU only")
+        ncpu = len(os.sched_getaffinity(0))
+        work = sorted(args.patch_list, key=_patch_size, reverse=True)  # big ones first
+        with multiprocessing.get_context("fork").Pool(
+            jobs, _set_threads, (max(1, ncpu // jobs),)
+        ) as pool:
+            for _ in pool.imap_unordered(
+                _PatchJob(args, train_args, start), work, chunksize=1
+            ):
+                pass
+        return
+    run = _PatchJob(args, train_args, start)
     for patch_path in args.patch_list:
+        run(patch_path)
+
+
+def _patch_size(patch_path):
+    return os.path.getsize(os.path.join(patch_path, "adata.h5ad.gzip"))
+
+
+def _set_threads(n):
+    import numba
+
+    numba.set_num_threads(min(n, numba.config.NUMBA_NUM_THREADS))
+
+
+class _PatchJob:
+    """One patch: load, filter background, train, predict, save."""
+
+    def __init__(self, args, train_args, start):
+        self.args, self.train_args, self.start = args, train_args, start
+
+    def __call__(self, patch_path):
+        args, train_args, start = self.args, self.train_args, self.start
         print(f"[log] {time() - start:.2f}, start processing patch {patch_path}")
         if args.filtermask:
             sthdata = load_data(patch_path)
@@ -307,6 +346,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "--caller", default="adam", choices=("adam", "spatial"),
         help="Experimental spatial caller uses fixed CPU settings. Default: adam",
+    )
+    parser.add_argument(
+        "--jobs", default=1, type=int,
+        help="patches processed at the same time (CPU only); cores are split between them",
     )
     parser.add_argument(
         "--n_iter",

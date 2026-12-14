@@ -106,6 +106,7 @@ python3 -m STHD.train --refile ./testdata/crc_average_expr_genenorm_lambda_98ct_
 | Option | Default | Meaning |
 |---|---|---|
 | `--caller` | adam | Experimental `spatial` uses fixed CPU settings and estimates cell-type abundance, depth and background. See [evaluation and limitations](quality/README.md). |
+| `--jobs` | 1 | Patches trained at the same time (CPU only). Cores are split between them. Output is identical. |
 | `--n_iter` | 50 | optimization steps (the paper used 23) |
 | `--epsilon` | 0.02 / number of spots | Adam epsilon, scaled so the damping does not depend on patch size (the paper used 1e-8) |
 | `--device` | cpu | `cuda` runs the same updates with PyTorch on a GPU |

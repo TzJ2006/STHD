@@ -19,7 +19,9 @@ It starts with softer assignments and sharpens the last update. These scores
 have no independent calibration. Coverage should be read alongside retained
 accuracy, especially at boundaries.
 
-Each normalized profile includes 1% patch background. The caller tests
+Each profile includes 1% patch background and keeps the scale of its reference
+row with the matching Poisson rate term. Reference rows sum to different values
+because they hold only the selected genes. The caller tests
 additional background fractions of 0, 0.1 and 0.3 on a systematic subsample
 using the mean best log likelihood. It scales the selected background fraction
 inversely with spot depth and bins it into five levels for sparse multiplication.
@@ -73,6 +75,7 @@ sbatch --array=700-704%2 quality/run.sh paired
 sbatch -o quality/io_%j.log quality/run.sh io
 sbatch quality/slide.sh
 sbatch quality/slide.sh --caller spatial
+sbatch quality/slide.sh --caller spatial --jobs 8  # 8 patches at a time
 # After both slides finish, pass their numeric job IDs in the same order.
 sbatch quality/compare.sh "$baseline_job" "$candidate_job"
 export PYTHONPATH="$PWD"

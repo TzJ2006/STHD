@@ -60,17 +60,25 @@ def _expression(sample):
     counts, depth, _, totals = model._counts(sample)
     background = totals / totals.sum()
     profiles = model._profiles(sample, 0.01, None, totals)
+    # The reference holds only the selected genes, so each type's profile sums
+    # to a different value. Scoring the profiles rescaled to 1 favours types
+    # with a small sum (on crop10, cE05 over cE03, against the proliferation
+    # markers). Put the scale back, with its Poisson rate term, as model.loglik.
+    scale = np.asarray(sample.lambda_cell_type_by_gene_matrix, dtype="float64").sum(1)
+    rate = np.outer(depth + 0.1, scale)
+    step = max(1, len(depth) // 2048)
 
     # Estimate background on a systematic subsample. Gene capture differences
     # can look like ambient RNA. A mixture of the same reference and its own
     # background cannot explain a large mismatch in aggregate gene frequencies.
-    subset = counts[:: max(1, len(depth) // 2048)]
+    subset = counts[::step]
 
     def log_profile(fraction):
-        return np.log((1 - fraction) * profiles + fraction * background).T.copy()
+        mixed = (1 - fraction) * profiles + fraction * background
+        return np.log(mixed).T + np.log(scale)
 
     clean = log_profile(0)
-    scores = subset @ clean
+    scores = subset @ clean - rate[::step]
     mass = np.bincount(
         scores.argmax(1),
         weights=np.asarray(subset.sum(1)).ravel(),
@@ -82,13 +90,14 @@ def _expression(sample):
     if mismatch < 0.15:
         likelihood = {0: scores.max(1).mean()}
         for fraction in (0.1, 0.3):
-            likelihood[fraction] = (subset @ log_profile(fraction)).max(1).mean()
+            mixed = subset @ log_profile(fraction) - rate[::step]
+            likelihood[fraction] = mixed.max(1).mean()
         ambient = max(likelihood, key=likelihood.get)
     else:
         ambient = 0
 
     if not ambient:
-        return np.asarray(counts @ clean, dtype=np.float32), depth
+        return np.asarray(counts @ clean - rate, dtype=np.float32), depth
 
     # A roughly constant number of incoming reads has a larger effect at
     # shallow spots. Bin fractions to keep the sparse matrix products cheap.
@@ -99,7 +108,7 @@ def _expression(sample):
     for i, level in enumerate(levels):
         rows = group == i
         if rows.any():
-            F[rows] = counts[rows] @ log_profile(level)
+            F[rows] = counts[rows] @ log_profile(level) - rate[rows]
     return F, depth
 
 

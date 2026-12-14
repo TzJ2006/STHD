@@ -2,7 +2,17 @@
 
 **Keep Adam as the default.** The spatial caller is an experimental option.
 Its gains in small-cell accuracy, split-half agreement and held-out likelihood
-exceed both replicate SDs. It trades off coverage and marker consistency.
+exceed both replicate SDs. It merges some subtypes into their common sibling.
+
+Revision after the first report: the caller scored reference profiles rescaled
+to sum to 1. The reference holds only the selected genes, so the sums differ by
+type (0.56 to 0.87; cE03 0.805, cE05 0.642) and rescaling favoured cE05 over
+cE03 against the proliferation markers. The caller now keeps the reference
+scale with its Poisson rate term, as `model.loglik` does. Simulated references
+all have the same scale, so the simulation table is unchanged. The crop10,
+speed and full-slide sections below are from the revised caller. The first
+version had agreement 0.85141, corrected likelihood -64.5244, 1,988 cE03 calls
+and 2,003 switched spots on crop10.
 [Methods and reproduction](README.md) describe the split and timing boundaries.
 
 ## Paired simulations
@@ -44,73 +54,77 @@ Baseline quality metrics repeated to six decimals in the public API rerun.
 
 | Metric | Adam | Spatial |
 |---|---:|---:|
-| Agreement between halves | 0.79558 ± 0.00763 | 0.85141 ± 0.00076 |
-| Corrected held-out log likelihood per spot | −64.7795 ± 0.1153 | −64.5244 ± 0.1133 |
-| Typed among non-filtered | 0.93142 ± 0 | 0.97197 ± 0 |
-| Typed among all | 0.92237 ± 0 | 0.96253 ± 0 |
-| cE03 marker rate | 15.778 ± 0 | 17.572 ± 0 |
-| cE05 marker rate | 7.078 ± 0 | 8.058 ± 0 |
-| Marker difference | 8.700 ± 0 | 9.515 ± 0 |
-| Paper cE03 switched to cE05 | 76 ± 0 | 2,003 ± 0 |
-| Marker rate in switched spots | 11.346 ± 0 | 13.328 ± 0 |
-| Total cE03 calls | 4,248 ± 0 | 1,988 ± 0 |
-| Distinct types | 35 ± 0 | 26 ± 0 |
+| Agreement between halves | 0.79558 ± 0.00763 | 0.81856 ± 0.00421 |
+| Corrected held-out log likelihood per spot | −64.7795 ± 0.1153 | −64.6548 ± 0.1181 |
+| Typed among non-filtered | 0.93142 ± 0 | 0.96600 ± 0 |
+| Typed among all | 0.92237 ± 0 | 0.95662 ± 0 |
+| cE03 marker rate | 15.778 ± 0 | 15.728 ± 0 |
+| cE05 marker rate | 7.078 ± 0 | 7.077 ± 0 |
+| Marker difference | 8.700 ± 0 | 8.651 ± 0 |
+| Paper cE03 switched to cE05 | 76 ± 0 | 506 ± 0 |
+| Marker rate in switched spots | 11.346 ± 0 | 10.997 ± 0 |
+| Total cE03 calls | 4,248 ± 0 | 3,947 ± 0 |
+| Distinct types | 35 ± 0 | 25 ± 0 |
+| Types with at least 10 spots | 14 | 15 |
 
-Agreement and corrected likelihood rose in all five splits. The paired gains
-were 0.05583 ± 0.00761 and 0.25507 ± 0.01408, respectively. Coverage qualifies
-under those two checks. The marker difference widened, but cE05 and switched
-spots had higher proliferation rates. The loss of cE03 calls and of nine
-detected types raises concern about oversmoothing. Marker preservation is
-unverified. The paper settings matched 22,336 of 22,336 archived original
-implementation labels, including ambiguous and filtered rows.
+Agreement and corrected likelihood rose in all five splits (job 63923745). The
+paired gains were 0.02299 ± 0.01006 and 0.12470 ± 0.01356, respectively.
+Coverage qualifies under those two checks. Marker rates of cE03 and cE05 match
+Adam. The ten types no longer detected had one to seven spots each under Adam.
+Larger shifts are subtypes moving to a common sibling: 329 Adam cE01 spots are
+called cE05, 34 cM05 spots cM02 and 27 cS13 spots cS04. A stem-marker panel
+(LGR5, ASCL2, OLFM4, SMOC2, RGMB, AXIN2, SOX9, EPHB2, CDCA7, MYC) does not
+separate cE01 from cE05 under Adam either (18.98 against 25.38 per 10,000
+counts), so the cE01 shift is unverified. The paper settings matched 22,336 of
+22,336 archived original implementation labels.
+
+Weakening the type prior was tested on development seeds 310–312. Exponents
+0.35, 0.25 and 0.15 in place of 0.5 raised standard simulation accuracy by under
+0.01 and lowered crop10 agreement to 0.794, 0.769 and 0.738 and 0.3
+diffusion accuracy from 0.831 to 0.783, 0.751 and 0.714. The exponent stays 0.5.
 
 ## Speed
 
 | Benchmark | Adam | Spatial |
 |---|---:|---:|
-| 16 cores, warmed exp_speed fit, seconds | 2.107 ± 1.265 | 0.408 ± 0.224 |
-| 16 cores, file-to-file, seconds | 1.931 ± 0.018 | 1.697 ± 0.013 |
+| 16 cores, warmed exp_speed fit, seconds | 1.019 ± 0.931 | 0.242 ± 0.149 |
+| 16 cores, file-to-file, seconds (first version) | 1.931 ± 0.018 | 1.697 ± 0.013 |
 
-The initial five baseline jobs averaged 0.835 ± 0.869 seconds per warmed fit.
-The paired jobs (63919180) ran on different hardware from that first set. In
-each paired job the spatial fit was faster, with job means of 0.083–0.714 s.
-The 0.84 s limit held for the mean fit. One of 20 spatial fits took 0.854 s. Both methods missed it with
-loading, filtering, labeling and saving included (job 63919242).
+Fit times are job means over five jobs on shared nodes of different hardware
+(63923745). On a single node the fits took about 0.47 s and 0.15 s. The file-to-file
+row was not repeated after the revision. Both methods missed the 0.84 s limit
+with loading, filtering, labeling and saving included (job 63919242).
 
 ## Full slide
 
-Each caller ran once on 32 cores from the original slide. Queueing time
-and an interrupted scavenger attempt are excluded. The retry started from
-scratch on the common partition. Different nodes and filesystem load limit
-the interpretation of timing changes.
+Each configuration ran once on 32 cores from the original slide. Every run
+landed on a different node. Split and combine use the same code in all four
+runs, so their spread (117–155 s and 255–512 s) is node and filesystem
+variation. Only the train row measures a code change.
 
-| Stage, seconds | Adam (63918263) | Spatial (63919179) |
-|---|---:|---:|
-| Split | 117 | 119 |
-| Train and write 20 patches | 351 | 410 |
-| Combine | 512 | 298 |
-| Total | 980 | 827 |
+| Stage, seconds | Adam (63918263) | Spatial (63923746) | Adam, `--jobs 8` (63981016) | Spatial, `--jobs 8` (63981015) |
+|---|---:|---:|---:|---:|
+| Split | 117 | 136 | 130 | 155 |
+| Train and write 20 patches | 351 | 344 | 189 | 101 |
+| Combine | 512 | 411 | 255 | 367 |
+| Total | 980 | 891 | 574 | 623 |
 
-The full run met the 1,077 s cap. The candidate used the revised barcode
-alignment in `patchify.merge`. Job 63920106 independently recombined the
-original patches using the revision and `cmp` verified that the complete
-baseline TSV was byte-identical. The previously recorded v2 output was no
-longer present. Agreement uses a new current-default run from the requested
-commit.
-
-Job 63921553 verified unique, matching barcode sets for all 8,726,598 spots.
+`--jobs N` trains N patches at the same time and splits the cores between
+them. Most of a patch is single-threaded file reading and writing. `cmp`
+verified that both `--jobs 8` outputs are byte-identical to the serial outputs.
+All runs met the 1,077 s cap. Job 63920106 recombined the original patches with
+the revised `patchify.merge` and `cmp` verified a byte-identical TSV. That
+recombination took 472 s, so the merge revision is not a measurable speedup.
 
 | Call | Adam | Spatial |
 |---|---:|---:|
-| Typed | 6,908,883 (79.1704%) | 7,102,833 (81.3929%) |
-| Ambiguous | 500,936 (5.7403%) | 306,986 (3.5178%) |
+| Typed | 6,908,883 (79.1704%) | 7,075,294 (81.0773%) |
+| Ambiguous | 500,936 (5.7403%) | 334,525 (3.8334%) |
 | Filtered | 1,316,779 (15.0893%) | 1,316,779 (15.0893%) |
 
-Agreement was 75.4072% over all labels and 78.2076% among the 6,658,302
-spots typed by both methods. There were 193,950 additional typed spots.
-The [per-label counts](slide_counts.csv) show that cE03 calls fell from
-1,375,200 to 811,148 and cE05 calls rose from 1,564,911 to 2,913,605.
-These shifts reinforce the crop10 marker concern. No slide ground truth
-was available. The rerun also differs slightly from archived aggregate
-counts (500,440 ambiguous and 1,316,724 filtered in the archive), so no
-barcode-level agreement with the missing historical file is claimed.
+Agreement was 83.2544% over all labels and 88.2000% among the 6,654,017
+spots typed by both methods (job 63924869). There were 166,411 additional typed
+spots. The [per-label counts](slide_counts.csv) show cE03 calls at 1,393,273
+against 1,375,200 and cE05 calls at 1,997,344 against 1,564,911. Tumor cE01
+calls fell from 426,461 to 164,898. Four of 98 types were no longer called.
+No slide ground truth was available.
